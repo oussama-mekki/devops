@@ -7,7 +7,7 @@ pipeline {
     }
 
     environment {
-        REGISTRY_USER = 'TON_USER_DOCKERHUB'
+        REGISTRY_USER = 'oussamamekki'
         DB_NAME       = 'devops_db'
         DB_PASSWORD   = 'secret'
     }
