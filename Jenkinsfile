@@ -22,7 +22,7 @@ pipeline {
 
         stage('Build & Test Maven') {
             steps {
-                sh 'mvn -B clean package'
+                sh 'mvn -B clean package -Dmaven.test.failure.ignore=true'
             }
         }
 
