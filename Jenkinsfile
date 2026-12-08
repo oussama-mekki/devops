@@ -1,6 +1,9 @@
 pipeline {
     agent any
     tools { jdk 'JAVA_HOME'; maven 'M2_HOME' }
+    environment {
+        IMAGE = 'oussamamekki/backend-app:latest'
+    }
     stages {
         stage('GIT') {
             steps { checkout scm }
@@ -28,10 +31,29 @@ pipeline {
         stage('Package') {
             steps { sh 'mvn -B package -DskipTests' }
         }
+        stage('Docker Build') {
+            steps { sh 'docker build -t $IMAGE .' }
+        }
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push $IMAGE
+                    '''
+                }
+            }
+        }
         stage('Deploy with Docker Compose') {
             steps {
-                sh 'docker compose down || true'
-                sh 'docker compose up -d --build'
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker compose down || true
+                        docker compose pull
+                        docker compose up -d
+                    '''
+                }
             }
         }
         stage('Vérification') {

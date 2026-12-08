@@ -17,7 +17,7 @@ services:
 
   springapp:
     build: .
-    image: backend-app:latest
+    image: oussamamekki/backend-app:latest
     container_name: springapp
     depends_on:
       mysqldb:
